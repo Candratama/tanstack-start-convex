@@ -1,7 +1,7 @@
 import { internal } from "@cvx/_generated/api";
 import { mutation, query } from "@cvx/_generated/server";
 import { auth } from "@cvx/auth";
-import { currencyValidator, PLANS } from "@cvx/schema";
+import { PLANS } from "@cvx/schema";
 import { asyncMap } from "convex-helpers";
 import { v } from "convex/values";
 import { User } from "~/types";
@@ -59,7 +59,6 @@ export const updateUsername = mutation({
 export const completeOnboarding = mutation({
   args: {
     username: v.string(),
-    currency: currencyValidator,
   },
   handler: async (ctx, args) => {
     const userId = await auth.getUserId(ctx);
@@ -71,16 +70,12 @@ export const completeOnboarding = mutation({
       return;
     }
     await ctx.db.patch(userId, { username: args.username });
-    if (user.customerId) {
-      return;
-    }
+    
+    // Create free subscription for new user
     await ctx.scheduler.runAfter(
       0,
-      internal.stripe.PREAUTH_createStripeCustomer,
-      {
-        currency: args.currency,
-        userId,
-      },
+      internal.mayar.PREAUTH_createFreeSubscription,
+      { userId },
     );
   },
 });
@@ -161,10 +156,6 @@ export const deleteCurrentUserAccount = mutation({
       console.error("No subscription found");
     } else {
       await ctx.db.delete(subscription._id);
-      await ctx.scheduler.runAfter(
-        0,
-        internal.stripe.cancelCurrentUserSubscriptions,
-      );
     }
     await ctx.db.delete(userId);
     await asyncMap(["resend-otp", "github"], async (provider) => {

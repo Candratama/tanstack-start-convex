@@ -1,39 +1,73 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Loader2, BadgeCheck, AlertTriangle, ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/ui/button-util";
 import { useEffect, useState } from "react";
 import { Route as DashboardRoute } from "@/routes/_app/_auth/dashboard/_layout.index";
 import siteConfig from "~/site.config";
-import { PLANS } from "@cvx/schema";
-import { useQuery } from "@tanstack/react-query";
-import { convexQuery } from "@convex-dev/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { useConvexAction } from "@convex-dev/react-query";
 import { api } from "@cvx/_generated/api";
+import type { Id } from "@cvx/_generated/dataModel";
 
 export const Route = createFileRoute("/_app/_auth/dashboard/_layout/checkout")({
   component: DashboardCheckout,
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      payment_id: (search.payment_id as string) || undefined,
+    };
+  },
   beforeLoad: () => ({
     title: `${siteConfig.siteTitle} - Checkout`,
   }),
 });
 
 export default function DashboardCheckout() {
-  const { data: user } = useQuery(convexQuery(api.app.getCurrentUser, {}));
-  const isFreePlan = user?.subscription?.planKey === PLANS.FREE;
-  const [isPending, setIsPending] = useState(false);
+  const navigate = useNavigate();
+  const { payment_id } = Route.useSearch();
+  const [verificationStatus, setVerificationStatus] = useState<
+    "pending" | "success" | "error"
+  >("pending");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+
+  const { mutateAsync: verifyPayment } = useMutation({
+    mutationFn: useConvexAction(api.mayar.verifyPayment),
+  });
 
   useEffect(() => {
-    if (isFreePlan) {
-      setIsPending(true);
-    }
-    const timeoutId = setTimeout(() => {
-      setIsPending(false);
-    }, 8000);
-    return () => clearTimeout(timeoutId);
-  }, []);
+    const handleVerification = async () => {
+      if (!payment_id) {
+        setVerificationStatus("error");
+        setErrorMessage("No payment ID provided");
+        return;
+      }
 
-  if (!user) {
-    return null;
-  }
+      try {
+        const result = await verifyPayment({
+          transactionId: payment_id as Id<"transactions">,
+        });
+
+        if (result.success) {
+          setVerificationStatus("success");
+          // Redirect to billing page after 2 seconds
+          setTimeout(() => {
+            navigate({ to: "/dashboard/settings/billing" });
+          }, 2000);
+        } else {
+          setVerificationStatus("error");
+          setErrorMessage(result.message || "Payment verification failed");
+        }
+      } catch (error) {
+        setVerificationStatus("error");
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "Payment verification failed",
+        );
+      }
+    };
+
+    handleVerification();
+  }, [payment_id, verifyPayment, navigate]);
 
   return (
     <div className="flex h-full w-full bg-secondary px-6 py-8 dark:bg-black">
@@ -42,10 +76,17 @@ export default function DashboardCheckout() {
           <div className="flex w-full flex-col rounded-lg p-6">
             <div className="flex flex-col gap-2">
               <h2 className="text-xl font-medium text-primary">
-                Completing your Checkout
+                {verificationStatus === "pending" && "Verifying your Payment"}
+                {verificationStatus === "success" && "Payment Successful"}
+                {verificationStatus === "error" &&
+                  "Payment Verification Failed"}
               </h2>
               <p className="text-sm font-normal text-primary/60">
-                We are completing your checkout, please wait ...
+                {verificationStatus === "pending" &&
+                  "We are verifying your payment, please wait..."}
+                {verificationStatus === "success" &&
+                  "Your subscription has been activated successfully!"}
+                {verificationStatus === "error" && errorMessage}
               </p>
             </div>
           </div>
@@ -56,22 +97,28 @@ export default function DashboardCheckout() {
             <div className="relative flex w-full flex-col items-center justify-center gap-6 overflow-hidden rounded-lg border border-border bg-secondary px-6 py-24 dark:bg-card">
               <div className="z-10 flex flex-col items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/20 bg-card hover:border-primary/40">
-                  {isFreePlan && isPending && (
+                  {verificationStatus === "pending" && (
                     <Loader2 className="h-8 w-8 animate-spin stroke-[1.5px] text-primary/60" />
                   )}
-                  {!isFreePlan && (
-                    <BadgeCheck className="h-8 w-8 stroke-[1.5px] text-primary/60" />
+                  {verificationStatus === "success" && (
+                    <BadgeCheck className="h-8 w-8 stroke-[1.5px] text-green-500" />
                   )}
-                  {isFreePlan && !isPending && (
-                    <AlertTriangle className="h-8 w-8 stroke-[1.5px] text-primary/60" />
+                  {verificationStatus === "error" && (
+                    <AlertTriangle className="h-8 w-8 stroke-[1.5px] text-red-500" />
                   )}
                 </div>
                 <div className="flex flex-col items-center gap-2">
                   <p className="text-center text-base font-medium text-primary">
-                    {isFreePlan && isPending && "Completing your checkout ..."}
-                    {!isFreePlan && "Checkout completed!"}
-                    {isFreePlan && !isPending && "Something went wrong."}
+                    {verificationStatus === "pending" && "Verifying payment..."}
+                    {verificationStatus === "success" &&
+                      "Payment verified successfully!"}
+                    {verificationStatus === "error" && "Verification failed"}
                   </p>
+                  {verificationStatus === "success" && (
+                    <p className="text-center text-sm text-primary/60">
+                      Redirecting to billing page...
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="z-10 flex items-center justify-center">

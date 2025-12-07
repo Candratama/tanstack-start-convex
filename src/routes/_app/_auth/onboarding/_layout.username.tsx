@@ -3,14 +3,12 @@ import { Loader2 } from "lucide-react";
 import { Input } from "@/ui/input";
 import { Button } from "@/ui/button";
 import { useForm } from "@tanstack/react-form";
-import { zodValidator } from "@tanstack/zod-form-adapter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { convexQuery, useConvexMutation } from "@convex-dev/react-query";
 import { api } from "~/convex/_generated/api";
 import { Route as DashboardRoute } from "@/routes/_app/_auth/dashboard/_layout.index";
 import * as validators from "@/utils/validators";
 import { useEffect, useState } from "react";
-import { getLocaleCurrency } from "@/utils/misc";
 
 export const Route = createFileRoute("/_app/_auth/onboarding/_layout/username")(
   {
@@ -30,7 +28,6 @@ export default function OnboardingUsername() {
   const navigate = useNavigate();
 
   const form = useForm({
-    validatorAdapter: zodValidator(),
     defaultValues: {
       username: "",
     },
@@ -38,7 +35,6 @@ export default function OnboardingUsername() {
       setIsSubmitting(true);
       await completeOnboarding({
         username: value.username,
-        currency: getLocaleCurrency(),
       });
       setIsSubmitting(false);
     },
@@ -76,7 +72,13 @@ export default function OnboardingUsername() {
           <form.Field
             name="username"
             validators={{
-              onSubmit: validators.username,
+              onChange: ({ value }) => {
+                const result = validators.username.safeParse(value);
+                if (!result.success) {
+                  return result.error.errors[0]?.message || "Invalid username";
+                }
+                return undefined;
+              },
             }}
             children={(field) => (
               <Input
@@ -96,7 +98,7 @@ export default function OnboardingUsername() {
         </div>
 
         <div className="flex flex-col">
-          {form.state.fieldMeta.username?.errors.length > 0 && (
+          {(form.state.fieldMeta.username?.errors.length ?? 0) > 0 && (
             <span className="mb-2 text-sm text-destructive dark:text-destructive-foreground">
               {form.state.fieldMeta.username?.errors.join(" ")}
             </span>

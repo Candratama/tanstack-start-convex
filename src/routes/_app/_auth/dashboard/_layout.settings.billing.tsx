@@ -5,8 +5,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { api } from "~/convex/_generated/api";
 import { convexQuery, useConvexAction } from "@convex-dev/react-query";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { getLocaleCurrency } from "@/utils/misc";
-import { CURRENCIES, PLANS } from "@cvx/schema";
+import { formatIDR } from "@/utils/misc";
+import { PLANS } from "@cvx/schema";
 
 export const Route = createFileRoute(
   "/_app/_auth/dashboard/_layout/settings/billing",
@@ -40,41 +40,22 @@ export default function BillingSettings() {
       : "month",
   );
 
-  const { mutateAsync: createSubscriptionCheckout } = useMutation({
-    mutationFn: useConvexAction(api.stripe.createSubscriptionCheckout),
-  });
-  const { mutateAsync: createCustomerPortal } = useMutation({
-    mutationFn: useConvexAction(api.stripe.createCustomerPortal),
+  const { mutateAsync: createPaymentInvoice } = useMutation({
+    mutationFn: useConvexAction(api.mayar.createPaymentInvoice),
   });
 
-  const currency = getLocaleCurrency();
-
-  const handleCreateSubscriptionCheckout = async () => {
+  const handleCreatePaymentInvoice = async () => {
     if (!user || !selectedPlanId) {
       return;
     }
-    const checkoutUrl = await createSubscriptionCheckout({
-      userId: user._id,
+    const paymentUrl = await createPaymentInvoice({
       planId: selectedPlanId,
       planInterval: selectedPlanInterval,
-      currency,
     });
-    if (!checkoutUrl) {
+    if (!paymentUrl) {
       return;
     }
-    window.location.href = checkoutUrl;
-  };
-  const handleCreateCustomerPortal = async () => {
-    if (!user?.customerId) {
-      return;
-    }
-    const customerPortalUrl = await createCustomerPortal({
-      userId: user._id,
-    });
-    if (!customerPortalUrl) {
-      return;
-    }
-    window.location.href = customerPortalUrl;
+    window.location.href = paymentUrl;
   };
 
   if (!user || !plans) {
@@ -88,17 +69,9 @@ export default function BillingSettings() {
           This is a demo app.
         </h2>
         <p className="text-sm font-normal text-primary/60">
-          Convex SaaS is a demo app that uses Stripe test environment. You can
-          find a list of test card numbers on the{" "}
-          <a
-            href="https://stripe.com/docs/testing#cards"
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-primary/80 underline"
-          >
-            Stripe docs
-          </a>
-          .
+          Convex SaaS is a demo app that uses Mayar payment gateway for
+          Indonesian payments. You can test with various payment methods
+          including bank transfer, e-wallet, and QRIS.
         </p>
       </div>
 
@@ -140,10 +113,11 @@ export default function BillingSettings() {
                     </span>
                     {plan._id !== plans.free._id && (
                       <span className="flex items-center rounded-md bg-primary/10 px-1.5 text-sm font-medium text-primary/80">
-                        {currency === CURRENCIES.USD ? "$" : "€"}{" "}
-                        {selectedPlanInterval === "month"
-                          ? plan.prices.month[currency].amount / 100
-                          : plan.prices.year[currency].amount / 100}{" "}
+                        {formatIDR(
+                          selectedPlanInterval === "month"
+                            ? plan.prices.month
+                            : plan.prices.year,
+                        )}{" "}
                         / {selectedPlanInterval === "month" ? "month" : "year"}
                       </span>
                     )}
@@ -188,18 +162,12 @@ export default function BillingSettings() {
                       user.subscription.planKey.slice(1)}
                   </span>
                   <p className="flex items-start gap-1 text-sm font-normal text-primary/60">
-                    {user.subscription.cancelAtPeriodEnd === true ? (
-                      <span className="flex h-[18px] items-center text-sm font-medium text-red-500">
-                        Expires
-                      </span>
-                    ) : (
-                      <span className="flex h-[18px] items-center text-sm font-medium text-green-500">
-                        Renews
-                      </span>
-                    )}
-                    on:{" "}
+                    <span className="flex h-[18px] items-center text-sm font-medium text-primary/80">
+                      Valid until
+                    </span>
+                    :{" "}
                     {new Date(
-                      user.subscription.currentPeriodEnd * 1000,
+                      user.subscription.currentPeriodEnd,
                     ).toLocaleDateString("en-US")}
                     .
                   </p>
@@ -214,39 +182,19 @@ export default function BillingSettings() {
 
         <div className="flex min-h-14 w-full items-center justify-between rounded-lg rounded-t-none border-t border-border bg-secondary px-6 py-3 dark:bg-card">
           <p className="text-sm font-normal text-primary/60">
-            You will not be charged for testing the subscription upgrade.
+            You will be redirected to Mayar payment page to complete your
+            purchase.
           </p>
           {user.subscription?.planId === plans.free._id && (
             <Button
               type="submit"
               size="sm"
-              onClick={handleCreateSubscriptionCheckout}
+              onClick={handleCreatePaymentInvoice}
               disabled={selectedPlanId === plans.free._id}
             >
               Upgrade to PRO
             </Button>
           )}
-        </div>
-      </div>
-
-      {/* Manage Subscription */}
-      <div className="flex w-full flex-col items-start rounded-lg border border-border bg-card">
-        <div className="flex flex-col gap-2 p-6">
-          <h2 className="text-xl font-medium text-primary">
-            Manage Subscription
-          </h2>
-          <p className="flex items-start gap-1 text-sm font-normal text-primary/60">
-            Update your payment method, billing address, and more.
-          </p>
-        </div>
-
-        <div className="flex min-h-14 w-full items-center justify-between rounded-lg rounded-t-none border-t border-border bg-secondary px-6 py-3 dark:bg-card">
-          <p className="text-sm font-normal text-primary/60">
-            You will be redirected to the Stripe Customer Portal.
-          </p>
-          <Button type="submit" size="sm" onClick={handleCreateCustomerPortal}>
-            Manage
-          </Button>
         </div>
       </div>
     </div>

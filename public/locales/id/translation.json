@@ -1,0 +1,23 @@
+{
+  "title": "Buat Aplikasi Anda",
+  "description": "Bangun aplikasi Anda di atas Convex SaaS, jelajahi dokumentasi dan mulai perjalanan Anda.",
+  "welcome": "Selamat Datang",
+  "login": "Masuk",
+  "logout": "Keluar",
+  "signup": "Daftar",
+  "dashboard": "Dasbor",
+  "settings": "Pengaturan",
+  "billing": "Tagihan",
+  "profile": "Profil",
+  "upgrade": "Upgrade",
+  "free": "Gratis",
+  "pro": "Pro",
+  "monthly": "Bulanan",
+  "yearly": "Tahunan",
+  "save": "Simpan",
+  "cancel": "Batal",
+  "delete": "Hapus",
+  "edit": "Edit",
+  "continue": "Lanjutkan",
+  "back": "Kembali"
+}

@@ -1,5 +1,4 @@
 import { useAuthActions } from "@convex-dev/auth/react";
-import { CURRENCIES } from "@cvx/schema";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import type { ClassValue } from "clsx";
 import { clsx } from "clsx";
@@ -23,12 +22,15 @@ export function callAll<Args extends unknown[]>(
 }
 
 /**
- * Locales.
+ * Format price in Indonesian Rupiah (IDR)
  */
-export function getLocaleCurrency() {
-  return navigator.languages.includes("en-US")
-    ? CURRENCIES.USD
-    : CURRENCIES.EUR;
+export function formatIDR(amount: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount);
 }
 
 export const useSignOut = () => {

@@ -2,16 +2,6 @@ import { defineSchema, defineTable } from "convex/server";
 import { authTables } from "@convex-dev/auth/server";
 import { v, Infer } from "convex/values";
 
-export const CURRENCIES = {
-  USD: "usd",
-  EUR: "eur",
-} as const;
-export const currencyValidator = v.union(
-  v.literal(CURRENCIES.USD),
-  v.literal(CURRENCIES.EUR),
-);
-export type Currency = Infer<typeof currencyValidator>;
-
 export const INTERVALS = {
   MONTH: "month",
   YEAR: "year",
@@ -32,17 +22,32 @@ export const planKeyValidator = v.union(
 );
 export type PlanKey = Infer<typeof planKeyValidator>;
 
-const priceValidator = v.object({
-  stripeId: v.string(),
-  amount: v.number(),
-});
-const pricesValidator = v.object({
-  [CURRENCIES.USD]: priceValidator,
-  [CURRENCIES.EUR]: priceValidator,
-});
+export const TRANSACTION_STATUS = {
+  PENDING: "pending",
+  COMPLETED: "completed",
+  FAILED: "failed",
+  EXPIRED: "expired",
+} as const;
+export const transactionStatusValidator = v.union(
+  v.literal(TRANSACTION_STATUS.PENDING),
+  v.literal(TRANSACTION_STATUS.COMPLETED),
+  v.literal(TRANSACTION_STATUS.FAILED),
+  v.literal(TRANSACTION_STATUS.EXPIRED),
+);
+export type TransactionStatus = Infer<typeof transactionStatusValidator>;
 
 const schema = defineSchema({
   ...authTables,
+  authAccounts: defineTable({
+    userId: v.id("users"),
+    provider: v.string(),
+    providerAccountId: v.string(),
+    secret: v.optional(v.string()),
+    resetToken: v.optional(v.string()),
+    resetTokenExpires: v.optional(v.number()),
+  })
+    .index("userIdAndProvider", ["userId", "provider"])
+    .index("providerAndAccountId", ["provider", "providerAccountId"]),
   users: defineTable({
     name: v.optional(v.string()),
     username: v.optional(v.string()),
@@ -53,36 +58,36 @@ const schema = defineSchema({
     phone: v.optional(v.string()),
     phoneVerificationTime: v.optional(v.number()),
     isAnonymous: v.optional(v.boolean()),
-    customerId: v.optional(v.string()),
-  })
-    .index("email", ["email"])
-    .index("customerId", ["customerId"]),
+  }).index("email", ["email"]),
   plans: defineTable({
     key: planKeyValidator,
-    stripeId: v.string(),
     name: v.string(),
     description: v.string(),
     prices: v.object({
-      [INTERVALS.MONTH]: pricesValidator,
-      [INTERVALS.YEAR]: pricesValidator,
+      [INTERVALS.MONTH]: v.number(), // Price in IDR
+      [INTERVALS.YEAR]: v.number(),
     }),
-  })
-    .index("key", ["key"])
-    .index("stripeId", ["stripeId"]),
+  }).index("key", ["key"]),
   subscriptions: defineTable({
     userId: v.id("users"),
     planId: v.id("plans"),
-    priceStripeId: v.string(),
-    stripeId: v.string(),
-    currency: currencyValidator,
     interval: intervalValidator,
     status: v.string(),
     currentPeriodStart: v.number(),
     currentPeriodEnd: v.number(),
-    cancelAtPeriodEnd: v.boolean(),
+  }).index("userId", ["userId"]),
+  transactions: defineTable({
+    userId: v.id("users"),
+    planId: v.id("plans"),
+    mayarTransactionId: v.optional(v.string()),
+    amount: v.number(),
+    interval: intervalValidator,
+    status: transactionStatusValidator,
+    createdAt: v.number(),
+    paidAt: v.optional(v.number()),
   })
     .index("userId", ["userId"])
-    .index("stripeId", ["stripeId"]),
+    .index("mayarTransactionId", ["mayarTransactionId"]),
 });
 
 export default schema;

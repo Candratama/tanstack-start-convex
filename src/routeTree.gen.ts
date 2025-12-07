@@ -16,8 +16,13 @@ import { Route as rootRoute } from './routes/__root'
 import { Route as AppImport } from './routes/_app'
 import { Route as IndexImport } from './routes/index'
 import { Route as AppAuthImport } from './routes/_app/_auth'
+import { Route as AppResetPasswordLayoutImport } from './routes/_app/reset-password/_layout'
 import { Route as AppLoginLayoutImport } from './routes/_app/login/_layout'
+import { Route as AppForgotPasswordLayoutImport } from './routes/_app/forgot-password/_layout'
+import { Route as AppSignupLayoutIndexImport } from './routes/_app/signup/_layout.index'
+import { Route as AppResetPasswordLayoutIndexImport } from './routes/_app/reset-password/_layout.index'
 import { Route as AppLoginLayoutIndexImport } from './routes/_app/login/_layout.index'
+import { Route as AppForgotPasswordLayoutIndexImport } from './routes/_app/forgot-password/_layout.index'
 import { Route as AppAuthOnboardingLayoutImport } from './routes/_app/_auth/onboarding/_layout'
 import { Route as AppAuthDashboardLayoutImport } from './routes/_app/_auth/dashboard/_layout'
 import { Route as AppAuthDashboardLayoutIndexImport } from './routes/_app/_auth/dashboard/_layout.index'
@@ -29,7 +34,9 @@ import { Route as AppAuthDashboardLayoutSettingsBillingImport } from './routes/_
 
 // Create Virtual Routes
 
+const AppResetPasswordImport = createFileRoute('/_app/reset-password')()
 const AppLoginImport = createFileRoute('/_app/login')()
+const AppForgotPasswordImport = createFileRoute('/_app/forgot-password')()
 const AppAuthOnboardingImport = createFileRoute('/_app/_auth/onboarding')()
 const AppAuthDashboardImport = createFileRoute('/_app/_auth/dashboard')()
 
@@ -45,8 +52,18 @@ const IndexRoute = IndexImport.update({
   getParentRoute: () => rootRoute,
 } as any)
 
+const AppResetPasswordRoute = AppResetPasswordImport.update({
+  path: '/reset-password',
+  getParentRoute: () => AppRoute,
+} as any)
+
 const AppLoginRoute = AppLoginImport.update({
   path: '/login',
+  getParentRoute: () => AppRoute,
+} as any)
+
+const AppForgotPasswordRoute = AppForgotPasswordImport.update({
+  path: '/forgot-password',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -65,15 +82,42 @@ const AppAuthDashboardRoute = AppAuthDashboardImport.update({
   getParentRoute: () => AppAuthRoute,
 } as any)
 
+const AppResetPasswordLayoutRoute = AppResetPasswordLayoutImport.update({
+  id: '/_layout',
+  getParentRoute: () => AppResetPasswordRoute,
+} as any)
+
 const AppLoginLayoutRoute = AppLoginLayoutImport.update({
   id: '/_layout',
   getParentRoute: () => AppLoginRoute,
 } as any)
 
+const AppForgotPasswordLayoutRoute = AppForgotPasswordLayoutImport.update({
+  id: '/_layout',
+  getParentRoute: () => AppForgotPasswordRoute,
+} as any)
+
+const AppSignupLayoutIndexRoute = AppSignupLayoutIndexImport.update({
+  path: '/signup/',
+  getParentRoute: () => AppRoute,
+} as any)
+
+const AppResetPasswordLayoutIndexRoute =
+  AppResetPasswordLayoutIndexImport.update({
+    path: '/',
+    getParentRoute: () => AppResetPasswordLayoutRoute,
+  } as any)
+
 const AppLoginLayoutIndexRoute = AppLoginLayoutIndexImport.update({
   path: '/',
   getParentRoute: () => AppLoginLayoutRoute,
 } as any)
+
+const AppForgotPasswordLayoutIndexRoute =
+  AppForgotPasswordLayoutIndexImport.update({
+    path: '/',
+    getParentRoute: () => AppForgotPasswordLayoutRoute,
+  } as any)
 
 const AppAuthOnboardingLayoutRoute = AppAuthOnboardingLayoutImport.update({
   id: '/_layout',
@@ -146,6 +190,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAuthImport
       parentRoute: typeof AppImport
     }
+    '/_app/forgot-password': {
+      id: '/_app/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AppForgotPasswordImport
+      parentRoute: typeof AppImport
+    }
+    '/_app/forgot-password/_layout': {
+      id: '/_app/forgot-password/_layout'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AppForgotPasswordLayoutImport
+      parentRoute: typeof AppForgotPasswordRoute
+    }
     '/_app/login': {
       id: '/_app/login'
       path: '/login'
@@ -159,6 +217,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/login'
       preLoaderRoute: typeof AppLoginLayoutImport
       parentRoute: typeof AppLoginRoute
+    }
+    '/_app/reset-password': {
+      id: '/_app/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AppResetPasswordImport
+      parentRoute: typeof AppImport
+    }
+    '/_app/reset-password/_layout': {
+      id: '/_app/reset-password/_layout'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AppResetPasswordLayoutImport
+      parentRoute: typeof AppResetPasswordRoute
     }
     '/_app/_auth/dashboard': {
       id: '/_app/_auth/dashboard'
@@ -188,12 +260,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAuthOnboardingLayoutImport
       parentRoute: typeof AppAuthOnboardingRoute
     }
+    '/_app/forgot-password/_layout/': {
+      id: '/_app/forgot-password/_layout/'
+      path: '/'
+      fullPath: '/forgot-password/'
+      preLoaderRoute: typeof AppForgotPasswordLayoutIndexImport
+      parentRoute: typeof AppForgotPasswordLayoutImport
+    }
     '/_app/login/_layout/': {
       id: '/_app/login/_layout/'
       path: '/'
       fullPath: '/login/'
       preLoaderRoute: typeof AppLoginLayoutIndexImport
       parentRoute: typeof AppLoginLayoutImport
+    }
+    '/_app/reset-password/_layout/': {
+      id: '/_app/reset-password/_layout/'
+      path: '/'
+      fullPath: '/reset-password/'
+      preLoaderRoute: typeof AppResetPasswordLayoutIndexImport
+      parentRoute: typeof AppResetPasswordLayoutImport
+    }
+    '/_app/signup/_layout/': {
+      id: '/_app/signup/_layout/'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AppSignupLayoutIndexImport
+      parentRoute: typeof AppImport
     }
     '/_app/_auth/dashboard/_layout/checkout': {
       id: '/_app/_auth/dashboard/_layout/checkout'
@@ -263,11 +356,22 @@ export const routeTree = rootRoute.addChildren({
         }),
       }),
     }),
+    AppForgotPasswordRoute: AppForgotPasswordRoute.addChildren({
+      AppForgotPasswordLayoutRoute: AppForgotPasswordLayoutRoute.addChildren({
+        AppForgotPasswordLayoutIndexRoute,
+      }),
+    }),
     AppLoginRoute: AppLoginRoute.addChildren({
       AppLoginLayoutRoute: AppLoginLayoutRoute.addChildren({
         AppLoginLayoutIndexRoute,
       }),
     }),
+    AppResetPasswordRoute: AppResetPasswordRoute.addChildren({
+      AppResetPasswordLayoutRoute: AppResetPasswordLayoutRoute.addChildren({
+        AppResetPasswordLayoutIndexRoute,
+      }),
+    }),
+    AppSignupLayoutIndexRoute,
   }),
 })
 
@@ -290,7 +394,10 @@ export const routeTree = rootRoute.addChildren({
       "filePath": "_app.tsx",
       "children": [
         "/_app/_auth",
-        "/_app/login"
+        "/_app/forgot-password",
+        "/_app/login",
+        "/_app/reset-password",
+        "/_app/signup/_layout/"
       ]
     },
     "/_app/_auth": {
@@ -299,6 +406,20 @@ export const routeTree = rootRoute.addChildren({
       "children": [
         "/_app/_auth/dashboard",
         "/_app/_auth/onboarding"
+      ]
+    },
+    "/_app/forgot-password": {
+      "filePath": "_app/forgot-password",
+      "parent": "/_app",
+      "children": [
+        "/_app/forgot-password/_layout"
+      ]
+    },
+    "/_app/forgot-password/_layout": {
+      "filePath": "_app/forgot-password/_layout.tsx",
+      "parent": "/_app/forgot-password",
+      "children": [
+        "/_app/forgot-password/_layout/"
       ]
     },
     "/_app/login": {
@@ -313,6 +434,20 @@ export const routeTree = rootRoute.addChildren({
       "parent": "/_app/login",
       "children": [
         "/_app/login/_layout/"
+      ]
+    },
+    "/_app/reset-password": {
+      "filePath": "_app/reset-password",
+      "parent": "/_app",
+      "children": [
+        "/_app/reset-password/_layout"
+      ]
+    },
+    "/_app/reset-password/_layout": {
+      "filePath": "_app/reset-password/_layout.tsx",
+      "parent": "/_app/reset-password",
+      "children": [
+        "/_app/reset-password/_layout/"
       ]
     },
     "/_app/_auth/dashboard": {
@@ -345,9 +480,21 @@ export const routeTree = rootRoute.addChildren({
         "/_app/_auth/onboarding/_layout/username"
       ]
     },
+    "/_app/forgot-password/_layout/": {
+      "filePath": "_app/forgot-password/_layout.index.tsx",
+      "parent": "/_app/forgot-password/_layout"
+    },
     "/_app/login/_layout/": {
       "filePath": "_app/login/_layout.index.tsx",
       "parent": "/_app/login/_layout"
+    },
+    "/_app/reset-password/_layout/": {
+      "filePath": "_app/reset-password/_layout.index.tsx",
+      "parent": "/_app/reset-password/_layout"
+    },
+    "/_app/signup/_layout/": {
+      "filePath": "_app/signup/_layout.index.tsx",
+      "parent": "/_app"
     },
     "/_app/_auth/dashboard/_layout/checkout": {
       "filePath": "_app/_auth/dashboard/_layout.checkout.tsx",
