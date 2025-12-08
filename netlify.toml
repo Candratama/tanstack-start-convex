@@ -3,5 +3,9 @@
   to = "/index.html"
   status = 200
 
+[build]
+  command = "bunx convex deploy --deploy-key \"$CONVEX_DEPLOY_KEY\" --cmd 'bun run build'"
+  publish = "dist"
+
 [context.production]
-  command = "npx convex deploy --cmd 'npm run build'"
+  command = "bunx convex deploy --deploy-key \"$CONVEX_DEPLOY_KEY\" --cmd 'bun run build'"
