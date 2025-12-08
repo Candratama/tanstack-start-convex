@@ -23,7 +23,8 @@
     "forceConsistentCasingInFileNames": true,
     "module": "ESNext",
     "isolatedModules": true,
-    "noEmit": true
+    "noEmit": true,
+    "declaration": false
   },
   "include": ["./**/*", "../errors.ts"],
   "exclude": ["./_generated"]

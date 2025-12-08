@@ -26,8 +26,8 @@ export const Route = createRootRouteWithContext<{
     const router = useRouter();
     const matchWithTitle = [...router.state.matches]
       .reverse()
-      .find((d) => d.routeContext?.title);
-    const title = matchWithTitle?.routeContext.title || "Convex SaaS";
+      .find((d) => (d as any).routeContext?.title);
+    const title = (matchWithTitle as any)?.routeContext?.title || "Convex SaaS";
 
     return (
       <>

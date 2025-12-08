@@ -40,13 +40,16 @@ export const insertSeedPlan = internalMutation({
 });
 
 export const checkExistingPlans = internalMutation({
+  args: {},
   handler: async (ctx) => {
     const plans = await ctx.db.query("plans").collect();
     return plans.length;
   },
 });
 
-export default internalAction(async (ctx) => {
+const initAction = internalAction({
+  args: {},
+  handler: async (ctx) => {
   /**
    * Check if plans already exist to prevent duplicate seeding.
    */
@@ -67,4 +70,7 @@ export default internalAction(async (ctx) => {
   }
 
   console.info(`📦 Plans have been successfully seeded.`);
+  },
 });
+
+export default initAction;

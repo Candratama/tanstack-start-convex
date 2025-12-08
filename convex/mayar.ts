@@ -52,6 +52,7 @@ export const PREAUTH_getUserById = internalQuery({
 });
 
 export const UNAUTH_getDefaultPlan = internalQuery({
+  args: {},
   handler: async (ctx) => {
     return ctx.db
       .query("plans")
