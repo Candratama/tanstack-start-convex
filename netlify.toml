@@ -4,8 +4,8 @@
   status = 200
 
 [build]
-  command = "bunx convex deploy --deploy-key \"$CONVEX_DEPLOY_KEY\" --cmd 'bun run build'"
+  command = "bunx convex deploy --cmd 'bun run build'"
   publish = "dist"
 
 [context.production]
-  command = "bunx convex deploy --deploy-key \"$CONVEX_DEPLOY_KEY\" --cmd 'bun run build'"
+  command = "bunx convex deploy --cmd 'bun run build'"
