@@ -6,6 +6,7 @@
 [build]
   command = "bunx convex deploy --cmd 'bun run build'"
   publish = "dist"
+  environment = { SECRETS_SCAN_OMIT_PATHS = ".env.example,README.md,README.html,convex/env.ts" }
 
 [context.production]
   command = "bunx convex deploy --cmd 'bun run build'"
